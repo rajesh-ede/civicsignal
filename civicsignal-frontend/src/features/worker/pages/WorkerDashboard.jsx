@@ -12,7 +12,6 @@ import {
   Send,
   X,
   MapPin,
-  ArrowRight,
   FileCheck2,
 } from "lucide-react";
 
@@ -64,12 +63,6 @@ function WorkerDashboard() {
     assignments,
     isLoading,
     error,
-    status,
-    currentPage,
-    totalPages,
-    totalElements,
-    filterByStatus,
-    goToPage,
     refreshAssignments,
   } = useWorkerAssignments();
 
@@ -149,6 +142,7 @@ function WorkerDashboard() {
 
       setWorkDescription("");
       setResolutionAssignmentId("");
+      await refreshAssignments();
     } catch (err) {
       setActionError(
         err.response?.data?.message ||
@@ -208,7 +202,7 @@ function WorkerDashboard() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               title="Total Assignments"
-              value={totalElements}
+              value={assignments.length}
               icon={ClipboardList}
               color="bg-blue-50 text-blue-700"
               description="All your assignments"
@@ -257,9 +251,7 @@ function WorkerDashboard() {
 
         {/* Assignments Section */}
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-
-          {/* Section Header */}
-          <div className="flex flex-col gap-4 border-b border-slate-200 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-4 border-b border-slate-200 p-5 sm:p-6">
             <div>
               <div className="flex items-center gap-2">
                 <div className="rounded-lg bg-blue-50 p-2 text-blue-700">
@@ -275,32 +267,8 @@ function WorkerDashboard() {
                 Review and manage civic issues assigned by your department officer.
               </p>
             </div>
-
-            <div className="w-full sm:w-56">
-              <label
-                htmlFor="assignmentStatus"
-                className="mb-1.5 block text-xs font-semibold text-slate-600"
-              >
-                Filter by status
-              </label>
-
-              <select
-                id="assignmentStatus"
-                value={status}
-                onChange={(event) => filterByStatus(event.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-              >
-                <option value="">All Assignments</option>
-                <option value="ASSIGNED">Assigned</option>
-                <option value="ACCEPTED">Accepted</option>
-                <option value="IN_PROGRESS">In Progress</option>
-                <option value="COMPLETED">Completed</option>
-                <option value="CANCELLED">Cancelled</option>
-              </select>
-            </div>
           </div>
 
-          {/* API Error */}
           {error && (
             <div className="m-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
               <AlertCircle size={20} className="mt-0.5 shrink-0" />
@@ -308,7 +276,6 @@ function WorkerDashboard() {
             </div>
           )}
 
-          {/* Loading */}
           {isLoading ? (
             <div className="flex min-h-64 flex-col items-center justify-center">
               <RefreshCw className="animate-spin text-blue-700" size={30} />
@@ -317,7 +284,6 @@ function WorkerDashboard() {
               </p>
             </div>
           ) : assignments.length === 0 ? (
-            /* Empty State */
             <div className="px-5 py-16 text-center">
               <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-slate-100">
                 <ClipboardList size={30} className="text-slate-400" />
@@ -341,7 +307,6 @@ function WorkerDashboard() {
               </button>
             </div>
           ) : (
-            /* Assignment Items */
             <div className="divide-y divide-slate-100">
               {assignments.map((assignment) => (
                 <article
@@ -349,15 +314,11 @@ function WorkerDashboard() {
                   className="p-5 transition hover:bg-slate-50/70 sm:p-6"
                 >
                   <div className="space-y-5">
-
-                    {/* Assignment Title and Status */}
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-base font-bold text-slate-900 sm:text-lg">
-                            Civic Issue: {assignment.civicIssueCode}
-                          </h3>
-                        </div>
+                        <h3 className="text-base font-bold text-slate-900 sm:text-lg">
+                          Civic Issue: {assignment.civicIssueCode}
+                        </h3>
 
                         <p className="mt-2 break-all text-xs text-slate-400">
                           Assignment ID: {assignment.id}
@@ -373,13 +334,9 @@ function WorkerDashboard() {
                       </span>
                     </div>
 
-                    {/* Assignment Timeline */}
                     <div className="grid grid-cols-1 gap-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-3">
                       <div className="flex items-start gap-2.5">
-                        <CalendarDays
-                          size={17}
-                          className="mt-0.5 shrink-0 text-blue-600"
-                        />
+                        <CalendarDays size={17} className="mt-0.5 shrink-0 text-blue-600" />
                         <div>
                           <p className="text-xs text-slate-500">Assigned on</p>
                           <p className="mt-1 text-sm font-semibold text-slate-800">
@@ -389,10 +346,7 @@ function WorkerDashboard() {
                       </div>
 
                       <div className="flex items-start gap-2.5">
-                        <PlayCircle
-                          size={17}
-                          className="mt-0.5 shrink-0 text-indigo-600"
-                        />
+                        <PlayCircle size={17} className="mt-0.5 shrink-0 text-indigo-600" />
                         <div>
                           <p className="text-xs text-slate-500">Started on</p>
                           <p className="mt-1 text-sm font-semibold text-slate-800">
@@ -402,10 +356,7 @@ function WorkerDashboard() {
                       </div>
 
                       <div className="flex items-start gap-2.5">
-                        <CheckCircle2
-                          size={17}
-                          className="mt-0.5 shrink-0 text-green-600"
-                        />
+                        <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-green-600" />
                         <div>
                           <p className="text-xs text-slate-500">Completed on</p>
                           <p className="mt-1 text-sm font-semibold text-slate-800">
@@ -415,7 +366,6 @@ function WorkerDashboard() {
                       </div>
                     </div>
 
-                    {/* Officer Notes */}
                     {assignment.notes && (
                       <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-4">
                         <p className="text-xs font-bold uppercase tracking-wide text-blue-700">
@@ -427,14 +377,10 @@ function WorkerDashboard() {
                       </div>
                     )}
 
-                    {/* Assignment Actions */}
                     <div className="flex flex-wrap items-center gap-3">
-
                       {assignment.status === "ASSIGNED" && (
                         <button
-                          onClick={() =>
-                            handleStatusUpdate(assignment.id, "ACCEPTED")
-                          }
+                          onClick={() => handleStatusUpdate(assignment.id, "ACCEPTED")}
                           disabled={actionLoading === assignment.id}
                           className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
                         >
@@ -443,17 +389,13 @@ function WorkerDashboard() {
                           ) : (
                             <CheckCircle2 size={16} />
                           )}
-                          {actionLoading === assignment.id
-                            ? "Processing..."
-                            : "Accept Assignment"}
+                          {actionLoading === assignment.id ? "Processing..." : "Accept Assignment"}
                         </button>
                       )}
 
                       {assignment.status === "ACCEPTED" && (
                         <button
-                          onClick={() =>
-                            handleStatusUpdate(assignment.id, "IN_PROGRESS")
-                          }
+                          onClick={() => handleStatusUpdate(assignment.id, "IN_PROGRESS")}
                           disabled={actionLoading === assignment.id}
                           className="inline-flex items-center gap-2 rounded-xl bg-indigo-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-50"
                         >
@@ -462,9 +404,7 @@ function WorkerDashboard() {
                           ) : (
                             <PlayCircle size={16} />
                           )}
-                          {actionLoading === assignment.id
-                            ? "Processing..."
-                            : "Start Work"}
+                          {actionLoading === assignment.id ? "Processing..." : "Start Work"}
                         </button>
                       )}
 
@@ -499,7 +439,6 @@ function WorkerDashboard() {
                       )}
                     </div>
 
-                    {/* Resolution Form */}
                     {resolutionAssignmentId === assignment.id && (
                       <form
                         onSubmit={handleResolutionSubmit}
@@ -511,7 +450,6 @@ function WorkerDashboard() {
                               <div className="rounded-lg bg-green-100 p-2 text-green-700">
                                 <FileCheck2 size={18} />
                               </div>
-
                               <h4 className="font-bold text-green-900">
                                 Submit Work Resolution
                               </h4>
@@ -547,9 +485,7 @@ function WorkerDashboard() {
                           <textarea
                             id={`workDescription-${assignment.id}`}
                             value={workDescription}
-                            onChange={(event) =>
-                              setWorkDescription(event.target.value)
-                            }
+                            onChange={(event) => setWorkDescription(event.target.value)}
                             rows={4}
                             minLength={5}
                             maxLength={4000}
@@ -573,7 +509,6 @@ function WorkerDashboard() {
                           ) : (
                             <Send size={16} />
                           )}
-
                           {actionLoading === assignment.id
                             ? "Submitting..."
                             : "Submit for Officer Review"}
@@ -583,41 +518,6 @@ function WorkerDashboard() {
                   </div>
                 </article>
               ))}
-            </div>
-          )}
-
-          {/* Pagination */}
-          {!isLoading && totalPages > 1 && (
-            <div className="flex flex-col gap-3 border-t border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-              <p className="text-sm text-slate-500">
-                Page{" "}
-                <span className="font-semibold text-slate-800">
-                  {currentPage + 1}
-                </span>{" "}
-                of{" "}
-                <span className="font-semibold text-slate-800">
-                  {totalPages}
-                </span>
-              </p>
-
-              <div className="flex gap-2">
-                <button
-                  onClick={() => goToPage(currentPage - 1)}
-                  disabled={currentPage === 0}
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Previous
-                </button>
-
-                <button
-                  onClick={() => goToPage(currentPage + 1)}
-                  disabled={currentPage >= totalPages - 1}
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Next
-                  <ArrowRight size={15} />
-                </button>
-              </div>
             </div>
           )}
         </section>

@@ -115,16 +115,24 @@ function CitizenDashboard() {
               their progress and help make your community better.
             </p>
           </div>
-
-          <Link
-            to="/citizen/report-issue"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-700 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-800"
-          >
-            <PlusCircle size={18} />
-            Report New Issue
-          </Link>
+  <Link
+  to="/register"
+  style={{
+    backgroundColor: "#1e40af",
+    color: "#ffffff",
+    padding: "12px 20px",
+    borderRadius: "8px",
+    fontWeight: "600",
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "8px",
+    textDecoration: "none"
+  }}
+>
+  Report New Issue
+</Link>
         </div>
-
         {/* Statistics */}
         <section className="mb-9">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -136,7 +144,6 @@ function CitizenDashboard() {
                 An overview of your submitted civic reports.
               </p>
             </div>
-
             <button
               type="button"
               onClick={refreshStats}

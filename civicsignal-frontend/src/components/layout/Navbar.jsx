@@ -63,18 +63,23 @@ function Navbar() {
       },
     ],
 
-    ADMIN: [
-      {
-        label: "Dashboard",
-        path: "/admin/dashboard",
-        icon: LayoutDashboard,
-      },
-      {
-        label: "User Management",
-        path: "/admin/users",
-        icon: Users,
-      },
-    ],
+   ADMIN: [
+  {
+    label: "Dashboard",
+    path: "/admin/dashboard",
+    icon: LayoutDashboard,
+  },
+  {
+    label: "User Management",
+    path: "/admin/users",
+    icon: Users,
+  },
+  {
+    label: "Department Memberships",
+    path: "/admin/department-memberships",
+    icon: Building2,
+  },
+],
 
     DEPARTMENT_OFFICER: [
       {

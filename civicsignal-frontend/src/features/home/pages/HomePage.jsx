@@ -116,14 +116,29 @@ function HomePage() {
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link
-                to="/register"
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-800"
-              >
-                Report a Civic Issue
-                <ArrowRight size={18} />
-              </Link>
 
+
+
+<Link
+  to="/register"
+  style={{
+    backgroundColor: "#1e40af",
+    color: "#ffffff",
+    padding: "14px 24px",
+    borderRadius: "8px",
+    fontSize: "14px",
+    fontWeight: "600",
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "8px",
+    textDecoration: "none",
+    cursor: "pointer"
+  }}
+>
+  Report a Civic Issue
+  <ArrowRight size={18} color="#ffffff" />
+</Link>
               <Link
                 to="/login"
                 className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-6 py-3.5 text-sm font-bold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
@@ -131,18 +146,15 @@ function HomePage() {
                 Sign In to Your Account
               </Link>
             </div>
-
             <div className="mt-10 flex flex-wrap gap-x-7 gap-y-4 border-t border-slate-200 pt-6">
               <div className="flex items-center gap-2 text-sm text-slate-600">
                 <ShieldCheck size={19} className="text-green-700" />
                 Secure access
               </div>
-
               <div className="flex items-center gap-2 text-sm text-slate-600">
                 <MapPin size={19} className="text-blue-700" />
                 Location-based reporting
               </div>
-
               <div className="flex items-center gap-2 text-sm text-slate-600">
                 <Users size={19} className="text-blue-700" />
                 Community-focused
@@ -165,12 +177,10 @@ function HomePage() {
                     From report to resolution
                   </h2>
                 </div>
-
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
                   <Building2 size={24} />
                 </div>
               </div>
-
               <div className="mt-6 space-y-4">
                 <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-4">
                   <div className="flex items-start gap-3">
@@ -191,9 +201,7 @@ function HomePage() {
                     />
                   </div>
                 </div>
-
                 <div className="ml-5 h-5 border-l-2 border-dashed border-slate-300" />
-
                 <div className="rounded-xl border border-slate-200 p-4">
                   <div className="flex items-start gap-3">
                     <div className="rounded-lg bg-amber-50 p-2 text-amber-700">
@@ -209,9 +217,7 @@ function HomePage() {
                     </div>
                   </div>
                 </div>
-
                 <div className="ml-5 h-5 border-l-2 border-dashed border-slate-300" />
-
                 <div className="rounded-xl border border-green-200 bg-green-50 p-4">
                   <div className="flex items-start gap-3">
                     <div className="rounded-lg bg-green-100 p-2 text-green-700">
@@ -232,7 +238,6 @@ function HomePage() {
                   </div>
                 </div>
               </div>
-
               <div className="mt-6 flex items-center gap-3 rounded-lg bg-slate-900 px-4 py-3 text-white">
                 <ShieldCheck size={21} className="shrink-0 text-green-400" />
                 <p className="text-xs font-medium leading-5">
@@ -243,7 +248,6 @@ function HomePage() {
           </div>
         </div>
       </section>
-
       {/* FEATURES SECTION */}
       <section id="features" className="scroll-mt-24 py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
@@ -251,21 +255,17 @@ function HomePage() {
             <p className="text-xs font-bold uppercase tracking-[2px] text-blue-700">
               PLATFORM CAPABILITIES
             </p>
-
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
               Everything needed for smarter civic management
             </h2>
-
             <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base">
               From reporting local problems to coordinating their resolution,
               CIVICSIGNAL brings the important steps together in one platform.
             </p>
           </div>
-
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {features.map((feature) => {
               const Icon = feature.icon;
-
               return (
                 <article
                   key={feature.title}
@@ -274,11 +274,9 @@ function HomePage() {
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-700 transition group-hover:bg-blue-700 group-hover:text-white">
                     <Icon size={23} />
                   </div>
-
                   <h3 className="mt-5 text-lg font-bold text-slate-900">
                     {feature.title}
                   </h3>
-
                   <p className="mt-3 text-sm leading-7 text-slate-600">
                     {feature.description}
                   </p>
@@ -288,7 +286,6 @@ function HomePage() {
           </div>
         </div>
       </section>
-
       {/* HOW IT WORKS */}
       <section id="how-it-works" className="scroll-mt-24 bg-[#f5f8fc] py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
@@ -296,21 +293,17 @@ function HomePage() {
             <p className="text-xs font-bold uppercase tracking-[2px] text-blue-700">
               HOW IT WORKS
             </p>
-
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
               A clear path from problem to solution
             </h2>
-
             <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base">
               Every report follows a coordinated workflow designed to bring
               the right people together.
             </p>
           </div>
-
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((step) => {
               const Icon = step.icon;
-
               return (
                 <article
                   key={step.number}
@@ -320,16 +313,13 @@ function HomePage() {
                     <span className="text-3xl font-extrabold text-blue-100">
                       {step.number}
                     </span>
-
                     <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
                       <Icon size={22} />
                     </div>
                   </div>
-
                   <h3 className="mt-6 text-lg font-bold text-slate-900">
                     {step.title}
                   </h3>
-
                   <p className="mt-3 text-sm leading-7 text-slate-600">
                     {step.description}
                   </p>
@@ -339,23 +329,19 @@ function HomePage() {
           </div>
         </div>
       </section>
-
       {/* CALL TO ACTION */}
       <section className="bg-slate-900 py-16 sm:py-20">
         <div className="mx-auto max-w-4xl px-5 text-center sm:px-6">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-white">
             <Building2 size={28} />
           </div>
-
           <h2 className="mt-6 text-3xl font-extrabold leading-tight text-white sm:text-4xl">
             Better communities start with your voice.
           </h2>
-
           <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-slate-300 sm:text-base">
             See a civic problem in your neighbourhood? Report it through
             CIVICSIGNAL and help bring attention to the issues that matter.
           </p>
-
           <Link
             to="/register"
             className="mt-8 inline-flex items-center justify-center gap-2 rounded-lg bg-white px-6 py-3.5 text-sm font-bold text-blue-800 transition hover:bg-blue-50"
@@ -365,7 +351,6 @@ function HomePage() {
           </Link>
         </div>
       </section>
-
     </div>
   );
 }

@@ -50,3 +50,6 @@ Desktop.ini
 *.bak
 
 civicsignal-backend/department-test-debug.txt
+# Local database backups
+*.dump
+*.backup

@@ -1,6 +1,7 @@
 
 package com.civicsignal.report;
 
+import com.civicsignal.issue.CivicIssue;
 import com.civicsignal.issue.CivicIssueService;
 import com.civicsignal.report.dto.CreateIssueReportRequest;
 import com.civicsignal.report.dto.IssueReportResponse;
@@ -31,7 +32,8 @@ public class IssueReportController {
 
     public IssueReportController(
             IssueReportService issueReportService,
-            CivicIssueService civicIssueService) {
+            CivicIssueService civicIssueService
+    ) {
         this.issueReportService = issueReportService;
         this.civicIssueService = civicIssueService;
     }
@@ -40,7 +42,8 @@ public class IssueReportController {
     @PreAuthorize("hasRole('CITIZEN')")
     public ResponseEntity<IssueReportResponse> submitReport(
             @Valid @RequestBody CreateIssueReportRequest request,
-            @AuthenticationPrincipal Jwt jwt) {
+            @AuthenticationPrincipal Jwt jwt
+    ) {
 
         UUID citizenId = SecurityUtils.extractAuthenticatedUserId(jwt);
 
@@ -61,8 +64,12 @@ public class IssueReportController {
     @PreAuthorize("hasRole('CITIZEN')")
     public ResponseEntity<Page<IssueReportSummaryResponse>> getMyReports(
             @AuthenticationPrincipal Jwt jwt,
-            @PageableDefault(size = 20, sort = "createdAt",
-                    direction = Sort.Direction.DESC) Pageable pageable) {
+            @PageableDefault(
+                    size = 20,
+                    sort = "createdAt",
+                    direction = Sort.Direction.DESC
+            ) Pageable pageable
+    ) {
 
         UUID citizenId = SecurityUtils.extractAuthenticatedUserId(jwt);
 
@@ -73,11 +80,67 @@ public class IssueReportController {
         return ResponseEntity.ok(reports);
     }
 
+    // --------------------------------------------------
+    // INCOMING CITIZEN REPORTS
+    // --------------------------------------------------
+
+    @GetMapping("/incoming")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DEPARTMENT_OFFICER')")
+    public ResponseEntity<Page<IssueReportSummaryResponse>> getIncomingReports(
+            @AuthenticationPrincipal Jwt jwt,
+            @PageableDefault(
+                    size = 20,
+                    sort = "createdAt",
+                    direction = Sort.Direction.DESC
+            ) Pageable pageable
+    ) {
+
+        UUID actorId = SecurityUtils.extractAuthenticatedUserId(jwt);
+
+        Page<IssueReportSummaryResponse> reports = issueReportService
+                .findIncomingReports(actorId, pageable)
+                .map(IssueReportSummaryResponse::from);
+
+        return ResponseEntity.ok(reports);
+    }
+
+    // --------------------------------------------------
+    // CONVERT CITIZEN REPORT INTO CIVIC ISSUE
+    // --------------------------------------------------
+
+    @PostMapping("/{reportId}/convert")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DEPARTMENT_OFFICER')")
+    public ResponseEntity<IssueReportResponse> convertReportToIssue(
+            @PathVariable UUID reportId,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+
+        UUID actorId = SecurityUtils.extractAuthenticatedUserId(jwt);
+
+        CivicIssue issue = issueReportService.convertReportToIssue(
+                reportId,
+                actorId
+        );
+
+        IssueReport linkedReport = issueReportService.findAuthorizedById(
+                reportId,
+                actorId
+        );
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(IssueReportResponse.from(linkedReport));
+    }
+
+    // --------------------------------------------------
+    // GET REPORT BY ID
+    // --------------------------------------------------
+
     @GetMapping("/{reportId}")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<IssueReportResponse> getReportById(
             @PathVariable UUID reportId,
-            @AuthenticationPrincipal Jwt jwt) {
+            @AuthenticationPrincipal Jwt jwt
+    ) {
 
         UUID actorId = SecurityUtils.extractAuthenticatedUserId(jwt);
 
@@ -87,12 +150,17 @@ public class IssueReportController {
         return ResponseEntity.ok(IssueReportResponse.from(report));
     }
 
+    // --------------------------------------------------
+    // UPDATE OWN REPORT
+    // --------------------------------------------------
+
     @PatchMapping("/{reportId}")
     @PreAuthorize("hasRole('CITIZEN')")
     public ResponseEntity<IssueReportResponse> updateOwnReport(
             @PathVariable UUID reportId,
             @Valid @RequestBody UpdateIssueReportRequest request,
-            @AuthenticationPrincipal Jwt jwt) {
+            @AuthenticationPrincipal Jwt jwt
+    ) {
 
         UUID citizenId = SecurityUtils.extractAuthenticatedUserId(jwt);
 
@@ -106,47 +174,65 @@ public class IssueReportController {
         return ResponseEntity.ok(IssueReportResponse.from(report));
     }
 
+    // --------------------------------------------------
+    // UPDATE REPORT STATUS
+    // --------------------------------------------------
+
     @PatchMapping("/{reportId}/status")
     @PreAuthorize("hasAnyRole('ADMIN', 'DEPARTMENT_OFFICER')")
     public ResponseEntity<IssueReportResponse> updateReportStatus(
             @PathVariable UUID reportId,
             @Valid @RequestBody UpdateIssueReportStatusRequest request,
-            @AuthenticationPrincipal Jwt jwt) {
+            @AuthenticationPrincipal Jwt jwt
+    ) {
 
         UUID actorId = SecurityUtils.extractAuthenticatedUserId(jwt);
 
         IssueReport report = issueReportService.transitionStatus(
-                reportId, request.status(), actorId
+                reportId,
+                request.status(),
+                actorId
         );
 
         return ResponseEntity.ok(IssueReportResponse.from(report));
     }
+
+    // --------------------------------------------------
+    // LINK REPORT TO EXISTING CIVIC ISSUE
+    // --------------------------------------------------
 
     @PatchMapping("/{reportId}/link/{issueId}")
     @PreAuthorize("hasAnyRole('ADMIN', 'DEPARTMENT_OFFICER')")
     public ResponseEntity<IssueReportResponse> linkReportToIssue(
             @PathVariable UUID reportId,
             @PathVariable UUID issueId,
-            @AuthenticationPrincipal Jwt jwt) {
+            @AuthenticationPrincipal Jwt jwt
+    ) {
 
         UUID actorId = SecurityUtils.extractAuthenticatedUserId(jwt);
 
         IssueReport report = issueReportService.linkReportToIssue(
-                reportId, issueId, actorId
+                reportId,
+                issueId,
+                actorId
         );
 
         return ResponseEntity.ok(IssueReportResponse.from(report));
     }
 
+    // --------------------------------------------------
+    // GET REPORTS LINKED TO A CIVIC ISSUE
+    // --------------------------------------------------
+
     @GetMapping("/by-issue/{issueId}")
     @PreAuthorize("hasAnyRole('ADMIN', 'DEPARTMENT_OFFICER')")
     public ResponseEntity<java.util.List<IssueReportResponse>> getReportsByIssue(
             @PathVariable UUID issueId,
-            @AuthenticationPrincipal Jwt jwt) {
+            @AuthenticationPrincipal Jwt jwt
+    ) {
 
         UUID actorId = SecurityUtils.extractAuthenticatedUserId(jwt);
 
-        // Check issue access before returning its linked citizen reports.
         civicIssueService.findAuthorizedById(issueId, actorId);
 
         java.util.List<IssueReportResponse> reports = issueReportService

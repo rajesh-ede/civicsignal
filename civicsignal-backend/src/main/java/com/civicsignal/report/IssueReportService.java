@@ -23,6 +23,12 @@ import com.civicsignal.common.enums.NotificationType;
 import com.civicsignal.notification.NotificationService;
 import com.civicsignal.department.DepartmentMembership;
 import java.util.Objects;
+import com.civicsignal.department.Department;
+import java.util.ArrayList;
+import com.civicsignal.issue.CivicIssueService;
+import com.civicsignal.common.enums.IssuePriority;
+import com.civicsignal.department.Department;
+import java.util.Locale;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -44,16 +50,18 @@ public class IssueReportService {
     private final DepartmentMembershipRepository membershipRepository;
     private final IssueHistoryService historyService;
     private final NotificationService notificationService;
+    private final CivicIssueService civicIssueService;
 
     public IssueReportService(
-            IssueReportRepository reportRepository,
-            IssueCategoryRepository categoryRepository,
-            CivicIssueRepository civicIssueRepository,
-            UserRepository userRepository,
-            DepartmentMembershipRepository membershipRepository,
-            IssueHistoryService historyService,
-            NotificationService notificationService
-    ) {
+        IssueReportRepository reportRepository,
+        IssueCategoryRepository categoryRepository,
+        CivicIssueRepository civicIssueRepository,
+        UserRepository userRepository,
+        DepartmentMembershipRepository membershipRepository,
+        IssueHistoryService historyService,
+        NotificationService notificationService,
+        CivicIssueService civicIssueService
+) {
         this.reportRepository = reportRepository;
         this.categoryRepository = categoryRepository;
         this.civicIssueRepository = civicIssueRepository;
@@ -61,6 +69,7 @@ public class IssueReportService {
         this.membershipRepository = membershipRepository;
         this.historyService = historyService;
         this.notificationService = notificationService;
+        this.civicIssueService = civicIssueService;
     }
 
     @Transactional
@@ -173,6 +182,171 @@ public IssueReport findAuthorizedByIdForUpdate(
         }
         return reportRepository.findByCivicIssueIdOrderByCreatedAtDesc(civicIssueId);
     }
+    public Page<IssueReport> findIncomingReports(
+        UUID actorId,
+        Pageable pageable
+) {
+    User actor = loadActiveUser(actorId);
+
+    if (actor.getRole() == UserRole.ADMIN) {
+        return reportRepository.findIncomingReports(
+                categoryRepository.findAll()
+                        .stream()
+                        .map(IssueCategory::getDefaultDepartment)
+                        .filter(Objects::nonNull)
+                        .filter(Department::isActive)
+                        .map(Department::getId)
+                        .distinct()
+                        .toList(),
+                List.of(
+                        IssueReportStatus.SUBMITTED,
+                        IssueReportStatus.UNDER_REVIEW
+                ),
+                pageable
+        );
+    }
+
+    if (actor.getRole() != UserRole.DEPARTMENT_OFFICER) {
+        throw new AccessDeniedException(
+                "Only ADMIN or DEPARTMENT_OFFICER may view incoming reports"
+        );
+    }
+
+    List<UUID> departmentIds = membershipRepository
+            .findByUserIdAndActiveTrue(actorId)
+            .stream()
+            .filter(membership ->
+                    membership.getDepartment().isActive()
+            )
+            .map(membership ->
+                    membership.getDepartment().getId()
+            )
+            .distinct()
+            .toList();
+
+    if (departmentIds.isEmpty()) {
+        return Page.empty(pageable);
+    }
+
+    return reportRepository.findIncomingReports(
+            departmentIds,
+            List.of(
+                    IssueReportStatus.SUBMITTED,
+                    IssueReportStatus.UNDER_REVIEW
+            ),
+            pageable
+    );
+}
+
+@Transactional
+public CivicIssue convertReportToIssue(UUID reportId, UUID actorId) {
+
+    if (reportId == null) {
+        throw new BusinessRuleViolationException("Report ID must not be null");
+    }
+
+    // Lock the report to prevent simultaneous conversions.
+    IssueReport report = reportRepository.findByIdForUpdate(reportId)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                    "Issue report not found with id: " + reportId
+            ));
+
+    User actor = loadActiveUser(actorId);
+
+    if (actor.getRole() != UserRole.ADMIN
+            && actor.getRole() != UserRole.DEPARTMENT_OFFICER) {
+        throw new AccessDeniedException(
+                "Only ADMIN or DEPARTMENT_OFFICER may convert a report"
+        );
+    }
+
+    if (report.getCivicIssue() != null) {
+        throw new InvalidOperationException(
+                "This report has already been linked to a civic issue"
+        );
+    }
+
+    if (report.getStatus() != IssueReportStatus.SUBMITTED
+            && report.getStatus() != IssueReportStatus.UNDER_REVIEW) {
+        throw new InvalidOperationException(
+                "Only submitted or under-review reports can be converted"
+        );
+    }
+
+    IssueCategory category = report.getCategory();
+    Department department = category.getDefaultDepartment();
+
+    if (department == null || !department.isActive()) {
+        throw new InvalidOperationException(
+                "The report category does not have an active default department"
+        );
+    }
+
+    // Department officers may convert reports only within their department.
+    if (actor.getRole() == UserRole.DEPARTMENT_OFFICER) {
+        boolean authorized =
+                membershipRepository.existsByUserIdAndDepartmentIdAndActiveTrue(
+                        actor.getId(),
+                        department.getId()
+                );
+
+        if (!authorized) {
+            throw new AccessDeniedException(
+                    "You are not authorized to convert reports for this department"
+            );
+        }
+    }
+
+    // Generate a short, practically collision-resistant issue code.
+    String issueCode = "CS-" + UUID.randomUUID()
+            .toString()
+            .replace("-", "")
+            .substring(0, 8)
+            .toUpperCase(Locale.ROOT);
+
+    String title = category.getName();
+
+    if (title == null || title.trim().length() < 3) {
+        title = "Civic issue - " + category.getCode();
+    }
+
+    // Create the civic issue using the existing issue service.
+    CivicIssue issue = civicIssueService.createIssue(
+            issueCode,
+            title,
+            report.getDescription(),
+            category.getId(),
+            department.getId(),
+            report.getLatitude(),
+            report.getLongitude(),
+            report.getLocationDescription(),
+            IssuePriority.MEDIUM,
+            actor.getId()
+    );
+
+    // Link the original report to the newly created issue.
+    try {
+        report.linkToIssue(issue);
+    } catch (IllegalStateException ex) {
+        throw new InvalidOperationException(ex.getMessage());
+    }
+
+    reportRepository.saveAndFlush(report);
+
+    // Notify the citizen about conversion.
+    notificationService.createNotification(
+            report.getCitizen().getId(),
+            NotificationType.GENERAL,
+            "Your Report Has Been Accepted",
+            "Your report has been converted into civic issue "
+                    + issue.getIssueCode() + ".",
+            "ISSUE",
+            issue.getId()
+    );
+
+    return issue;
+}
+
 
     @Transactional
     public IssueReport updateReportDetails(

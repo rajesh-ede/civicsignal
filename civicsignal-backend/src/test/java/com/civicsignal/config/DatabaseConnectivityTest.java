@@ -13,12 +13,14 @@ import java.sql.SQLException;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.springframework.test.context.ActiveProfiles;
 
 /**
  * Verifies that Spring Boot can connect to the configured PostgreSQL database,
  * execute a lightweight query, and properly close the borrowed connection.
  */
 @SpringBootTest
+@ActiveProfiles("test")
 class DatabaseConnectivityTest {
 
     @Autowired

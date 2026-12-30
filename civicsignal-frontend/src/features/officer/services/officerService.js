@@ -1,14 +1,12 @@
 
 import apiClient from "../../../services/apiClient";
 
-
-
 const officerService = {
-
   async getMyMemberships() {
-  const response = await apiClient.get("/departments/me/memberships");
-  return response.data;
-},
+    const response = await apiClient.get("/departments/me/memberships");
+    return response.data;
+  },
+
   async getIssues(params = {}) {
     const response = await apiClient.get("/issues", { params });
     return response.data;
@@ -16,6 +14,16 @@ const officerService = {
 
   async getIssueById(issueId) {
     const response = await apiClient.get(`/issues/${issueId}`);
+    return response.data;
+  },
+
+  async getIncomingReports(params = {}) {
+    const response = await apiClient.get("/reports/incoming", { params });
+    return response.data;
+  },
+
+  async convertReportToIssue(reportId) {
+    const response = await apiClient.post(`/reports/${reportId}/convert`);
     return response.data;
   },
 
